@@ -73,6 +73,7 @@ vscode/**/*
 !shell/
 !shell/.bash*
 !shell/.profile
+!shell/.zshrc
 !shell/user-dirs.*
 !shell/.local/
 !shell/.local/bin/
@@ -94,3 +95,9 @@ vscode/**/*
 # --- GIT ---
 !git/
 !git/.gitconfig
+
+
+# --- EXPLICIT EXCLUSIONS (NESTED REPOS & TEMP PROFILES) ---
+vim/.vim/pack/
+shell/powerlevel10k/
+apps/.thunderbird/**/chrome_debugger_profile/
