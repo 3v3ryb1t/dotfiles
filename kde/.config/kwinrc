@@ -6,10 +6,11 @@ Id_1=d73932b9-9b3c-46f3-b161-40f1b3abbb12
 Number=1
 Rows=1
 
-[Tiling]
-padding=4
-
 [Tiling][20da14a1-5618-57af-8d59-a1050cb20b02]
+tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
+
+[Tiling][d73932b9-9b3c-46f3-b161-40f1b3abbb12][]
+padding=4
 tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
 
 [Tiling][d73932b9-9b3c-46f3-b161-40f1b3abbb12][d77b70b6-8bcf-4c8e-9930-30ab32fcccc3]
@@ -19,8 +20,14 @@ tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"wi
 [Tiling][ea53f14a-2aef-5eed-b5c7-3c2ab70802ce]
 tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
 
+[Wayland]
+VirtualKeyboard=
+
 [Xwayland]
 Scale=1
+ScaleMethod=2
 
 [org.kde.kdecoration2]
 BorderSizeAuto=false
+library=org.kde.breeze
+theme=Breeze
