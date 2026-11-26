@@ -7,6 +7,21 @@ noblacklist ${HOME}/Pictures
 whitelist ${HOME}/Pictures
 allow-debuggers
 
+#allow local html and js from tutorials
+noblacklist ${HOME}/Projects/js_tutorials
+whitelist ${HOME}/Projects/js_tutorials
+
+# allow access to duplicate cleaner
+noblacklist ${HOME}/Projects/duplicate_cleaner
+whitelist ${HOME}/Projects/duplicate_cleaner
+
+# allow access to Java required by Allure
+noblacklist ${HOME}/.local/share/java
+whitelist ${HOME}/.local/share/java
+
+# allow wayland
+whitelist ${RUNUSER}/wayland-1
+whitelist ${RUNUSER}/wayland-1.lock
 
 # access to audi server sockets
 noblacklist ${RUNUSER}/pipewire-0
