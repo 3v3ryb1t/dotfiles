@@ -60,8 +60,9 @@ autocmd FileType make set noexpandtab
 
 " ===============INIT PATHS FOR DOTFILES
 " make vim look for files in dotfiels
-set packpath^=$HOME/.dotfiles/vim/.vim
-set runtimepath^=$HOME/.dotfiles/vim/.vim
+set packpath^=$HOME/dotfiles/vim/.vim
+set runtimepath^=$HOME/dotfiles/vim/.vim
+let g:netrw_home = $XDG_CACHE_HOME . '/vim'
 
 " scan for native packages if paths have changed
 packloadall
@@ -77,7 +78,27 @@ if executable('rust-analyzer')
 endif
 
 
+" TS/JS LANGUAGE SERVER
+if executable('typescript-language-server')
+    au User lsp_setup call lsp#register_server({
+        \ 'name': 'typescript-language-server',
+        \ 'cmd': {server_info->[&shell, &shellcmdflag, 'typescript-language-server --stdio']},
+        \ 'root_uri':{server_info->lsp#utils#path_to_uri(lsp#utils#find_nearest_parent_file_directory(lsp#utils#get_buffer_path(), ['package.json', 'tsconfig.json', '.git']))},
+        \ 'allowlist': ['javascript', 'javascriptreact', 'typescript', 'typescriptreact'],
+        \ })
+endif
 
+
+" HTML LANGUAGE SERVER (MANUAL CONFIG)
+"if executable('vscode-html-language-server')
+"    au User lsp_setup call lsp#register_server({
+"        \ 'name': 'vscode-html-language-server',
+"        \ 'cmd': {server_info->[&shell, &shellcmdflag, 'vscode-html-language-server --stdio']},
+"        \ 'root_uri':{server_info->lsp#utils#path_to_uri(lsp#utils#find_nearest_parent_file_directory(lsp#utils#get_buffer_path(), ['.git', 'package.json']))},
+"        \ 'allowlist': ['html'],
+"        \ 'initialization_options': {'embeddedLanguages': {'css': v:true, 'javascript': v:true}, 'provideFormatter': v:true},
+"        \ })
+"endif
 
 
 " ==== AUTOMATIC UV/.VENV INTERPOLATION WITH AUTO-LOAD
@@ -133,6 +154,7 @@ inoremap <expr> <S-Tab> pumvisible() ? "\<C-p>" : "\<S-Tab>"
 
 " Select the hint using Выбор  Enter
 inoremap <expr> <cr>    pumvisible() ? asyncomplete#close_popup() . "\<cr>" : "\<cr>"
+
 
 
 " ============VIM-LSP BINDING and HOTKEYS
@@ -218,6 +240,8 @@ packloadall
 " Hotkeys
 nnoremap <C-p> :Files<CR>
 nnoremap <Space>fg :Rg<CR>
+nnoremap <Space>t :botright terminal<CR>
+tnoremap <C-x> <C-\><C-n>:bd!<CR>
 
 " Cheap and simple file jumps
 nnoremap <leader>h1 'A
