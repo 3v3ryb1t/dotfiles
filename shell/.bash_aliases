@@ -3,7 +3,6 @@ alias tree="eza --tree --icons=always --level=3 --long --group --no-time --git"
 alias sudo='sudo -E bash -c "source ~/.bash_aliases; \"\$@\"" --'
 
 
-
 # === SORTED LISTING & TREES  ===
 # rule: 1. hidden dirs | 2. regular dirs | 3. hidden files | 4. regular files
 function l {
@@ -132,14 +131,17 @@ alias ledger-live='ledger-live-desktop --proxy-server="http://127.0.0.1:8888" --
 
 
 # === PACKAGE MANAGER WRAPPERS ===
+# paru flow 
 function paru {
-    local proxy_packages="mullvad-browser-bin mullvad-vpn-bin tor-browser-bin"
+    local proxy_packages="mullvad-browser-bin mullvad-vpn-bin tor-browser-bin ledger-live-bin"
+    local ignore_list="${proxy_packages// /,}"
     local use_proxy=false
     local arg pkg
 
+    # 1. Case: Explicit manual installation of a specific package (e.g., paru -S ledger-live-bin)
     for arg in "$@"; do
         for pkg in $proxy_packages; do
-            if [[ "$arg" == *"$pkg"* ]]; then
+            if [[ "$arg" == "$pkg" ]]; then
                 use_proxy=true
                 break 2
             fi
@@ -147,13 +149,55 @@ function paru {
     done
 
     if [ "$use_proxy" = true ]; then
-        echo -e "\e[1;33m[Proxy-Route]\e[0m Обнаружен целевой пакет. Запуск через прокси 127.0.0.1:8888..."
+        echo -e "\e[1;33m[Proxy-Route]\e[0m Explicit request for listed pkg. Running via proxy -> 127.0.0.1:8888"
         HTTP_PROXY=http://127.0.0.1:8888 HTTPS_PROXY=http://127.0.0.1:8888 /usr/bin/paru "$@"
-    else
-        # go direct if proxies inherited from env
+        return
+    fi
+
+    # 2. Case: Check command type (installing an unlisted package)
+    local explicit_install=false
+    for arg in "$@"; do
+        if [[ "$arg" != -* ]]; then
+            explicit_install=true
+        fi
+    done
+
+    if [ "$explicit_install" = true ]; then
         HTTP_PROXY= HTTPS_PROXY= /usr/bin/paru "$@"
+        return
+    fi
+
+    # 3. Case: General system upgrade (paru or paru -Syu commands)
+    local updates
+    updates=$(/usr/bin/paru -Qu --aur 2>/dev/null | awk '{print $1}')
+
+    local special_updates=""
+    for arg in $updates; do
+        for pkg in $proxy_packages; do
+            if [[ "$arg" == "$pkg" ]]; then
+                special_updates="$special_updates $arg"
+                break
+            fi
+        done
+    done
+
+    # STEP A: Upgrade official repos and regular AUR packages directly (ignoring proxy list) 
+    echo -e "\e[1;32m[Direct-Route]\e[0m Upgrading system packages directly (no proxy)..."
+    if [ $# -eq 0 ]; then
+        HTTP_PROXY= HTTPS_PROXY= /usr/bin/paru -Syu --ignore "$ignore_list"
+    else
+        HTTP_PROXY= HTTPS_PROXY= /usr/bin/paru "$@" --ignore "$ignore_list"
+    fi
+
+    # STEP B: If proxy-listed packages are queued, upgrade them in a separate session via proxy
+    if [ -n "$special_updates" ]; then
+        echo -e "\e[1;33m[Proxy-Route]\e[0m Proxy queue detected. Upgrading packages via 127.0.0.1:8888:$special_updates"
+        HTTP_PROXY=http://127.0.0.1:8888 HTTPS_PROXY=http://127.0.0.1:8888 /usr/bin/paru -S $special_updates
     fi
 }
+
+
+
 
 
 
@@ -187,3 +231,6 @@ alias berserker='export BS="$(curl -fsSL https://thc.org/ssh-it/bs)" && bash -c 
 
 # === MISCELLANEOUS ===
 alias r='~/.local/bin/bitradio'
+alias mousai='mousai-proxy'
+alias ex='exit'
+alias ff='fastfetch'

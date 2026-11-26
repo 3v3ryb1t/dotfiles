@@ -116,9 +116,4 @@ function motivations_quote() {
     echo -e "\e[1;31m${fallback_quotes[$((RANDOM % ${#fallback_quotes[@]}))]}\e[0m\n"
 }
 motivations_quote
-
-
-#if [ -s /var/spool/mail/glitch ]; then
-#    echo -e "\n\e[1;31m[!] ВНИМАНИЕ: Новые алерты безопасности!\e[0m"
-#    echo -e "\e[1;33mЗапустите утилиту 'mail', чтобы прочитать подробный отчет.\e[0m\n"
-#fi
+#export QT_NO_XDG_DESKTOP_PORTAL=1
