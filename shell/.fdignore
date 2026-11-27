@@ -1,0 +1,64 @@
+# system and cache
+.cache/
+.local/
+.thunderbird/
+.var/
+.vscode-oss/
+.icons/
+.themes/
+.gnupg/
+.ssh/
+.gost/
+
+# large dirs
+VMs/
+squashfs-root/
+Kicad_Custom_Libraries/
+Videos/
+Pictures/
+Music/
+Downloads/
+Desktop/
+Documents/
+Public/
+Templates/
+Themes/
+Icons/
+
+# symlinks .local/share, .cache and large repos (due to --follow)
+Arduino
+Monero
+share
+powerlevel10k
+.arduino15
+.BurpSuite
+.copilot
+.cortex-debug
+.dart-tool
+.electrum
+.gsutil
+.java
+.mitmproxy
+.mozilla
+.mullvad
+.net.mullvad.MullvadBrowser
+.nv
+.pub-cache
+.sonarlint
+.vscode-oss-shared
+
+# GUI app configs (persnoal configs are in dotfiles/)
+.config/
+
+# repos (when searching from~; will work inside Repositories)
+/Repositories/
+
+# projects venvs
+.venv/
+venv/
+node_modules/
+__pycache__/
+target/
+build/
+dist/
+*.pyc

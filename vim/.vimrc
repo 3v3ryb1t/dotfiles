@@ -230,18 +230,24 @@ highlight PmenuThumb ctermbg=247
 
 
 " ============INTERACTIVE FILE SEARCH (FZF + RG) 
+let g:fzf_layout = { 'window': { 'width': 0.9, 'height': 0.8, 'border': 'rounded' } }
 
-" append system path for  fzf from Arch Linux
-set runtimepath+=/usr/share/fzf
-
-" load added pkgs
-packloadall
 
 " Hotkeys
-nnoremap <C-p> :Files<CR>
 nnoremap <Space>fg :Rg<CR>
 nnoremap <Space>t :botright terminal<CR>
 tnoremap <C-x> <C-\><C-n>:bd!<CR>
+function! s:fzf_current_dir() abort
+    let l:dir = expand('%:p:h')
+    if empty(l:dir) || !isdirectory(l:dir)
+        let l:dir = getcwd()
+    endif
+    execute 'Files ' . fnameescape(l:dir)
+endfunction
+nnoremap <C-p> :call <SID>fzf_current_dir()<CR>
+
+set hidden
+nnoremap <Space>b :Buffers<CR>
 
 " Cheap and simple file jumps
 nnoremap <leader>h1 'A
