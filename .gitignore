@@ -79,6 +79,7 @@ vscode/**/*
 !shell/.local/bin/
 !shell/.local/bin/env
 !shell/.local/bin/trash_clean.sh
+!shell/.fdignore
 
 # --- STOW ---
 !.stowlocalignore

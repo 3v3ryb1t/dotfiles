@@ -83,22 +83,44 @@ if executable('typescript-language-server')
     au User lsp_setup call lsp#register_server({
         \ 'name': 'typescript-language-server',
         \ 'cmd': {server_info->[&shell, &shellcmdflag, 'typescript-language-server --stdio']},
-        \ 'root_uri':{server_info->lsp#utils#path_to_uri(lsp#utils#find_nearest_parent_file_directory(lsp#utils#get_buffer_path(), ['package.json', 'tsconfig.json', '.git']))},
+        \ 'root_uri': {server_info->lsp#utils#path_to_uri(
+        \     !empty(lsp#utils#find_nearest_parent_file_directory(lsp#utils#get_buffer_path(), ['package.json', 'tsconfig.json', 'jsconfig.json', '.git']))
+        \     ? lsp#utils#find_nearest_parent_file_directory(lsp#utils#get_buffer_path(), ['package.json', 'tsconfig.json', 'jsconfig.json', '.git'])
+        \     : expand('%:p:h')
+        \ )},
         \ 'allowlist': ['javascript', 'javascriptreact', 'typescript', 'typescriptreact'],
         \ })
 endif
 
 
+
 " HTML LANGUAGE SERVER (MANUAL CONFIG)
-"if executable('vscode-html-language-server')
-"    au User lsp_setup call lsp#register_server({
-"        \ 'name': 'vscode-html-language-server',
-"        \ 'cmd': {server_info->[&shell, &shellcmdflag, 'vscode-html-language-server --stdio']},
-"        \ 'root_uri':{server_info->lsp#utils#path_to_uri(lsp#utils#find_nearest_parent_file_directory(lsp#utils#get_buffer_path(), ['.git', 'package.json']))},
-"        \ 'allowlist': ['html'],
-"        \ 'initialization_options': {'embeddedLanguages': {'css': v:true, 'javascript': v:true}, 'provideFormatter': v:true},
-"        \ })
-"endif
+function! s:html_capabilities() abort
+    let l:caps = lsp#default_get_supported_capabilities({})
+    let l:caps['textDocument']['completion']['completionItem']['snippetSupport'] = v:true
+    return l:caps
+endfunction
+
+if executable(expand('~/.local/share/vim-lsp-settings/servers/vscode-html-language-server/vscode-html-language-server'))
+    au User lsp_setup call lsp#register_server({
+        \ 'name': 'vscode-html-language-server',
+        \ 'cmd': {server_info->[expand('~/.local/share/vim-lsp-settings/servers/vscode-html-language-server/vscode-html-language-server'), '--stdio']},
+        \ 'root_uri': {server_info->lsp#utils#path_to_uri(
+        \     !empty(lsp#utils#find_nearest_parent_file_directory(lsp#utils#get_buffer_path(), ['.git', 'package.json']))
+        \     ? lsp#utils#find_nearest_parent_file_directory(lsp#utils#get_buffer_path(), ['.git', 'package.json'])
+        \     : expand('%:p:h')
+        \ )},
+        \ 'allowlist': ['html'],
+        \ 'capabilities': s:html_capabilities(),
+        \ 'initialization_options': {'embeddedLanguages': {'css': v:true, 'javascript': v:true}, 'provideFormatter': v:true},
+        \ })
+endif
+" autoclose tags
+let g:closetag_filenames = '*.html,*.xhtml,*.phtml'
+let g:closetag_xhtml_filenames = '*.xhtml,*.jsx,*.tsx'
+let g:closetag_filetypes = 'html,xhtml,phtml'
+let g:closetag_emptyTags_caseSensitive = 1
+let g:closetag_shortcut = '>'
 
 
 " ==== AUTOMATIC UV/.VENV INTERPOLATION WITH AUTO-LOAD
@@ -177,8 +199,10 @@ function! s:on_lsp_buffer_enabled() abort
     nmap <buffer> K <plug>(lsp-hover)
     nmap <buffer> <Space>ca <plug>(lsp-code-action-float)
     
-    " gofmt on save
-    autocmd BufWritePre <buffer> LspDocumentFormatSync
+    " format on save only for specific filetypes
+    if index(['go', 'rust', 'python'], &filetype) >= 0
+        autocmd BufWritePre <buffer> LspDocumentFormatSync
+    endif
 endfunction
 
 augroup lsp_install
