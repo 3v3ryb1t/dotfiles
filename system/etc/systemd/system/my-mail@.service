@@ -4,3 +4,5 @@ Description=Send local mail notification on service failure
 [Service]
 Type=oneshot
 ExecStart=/bin/sh -c '/usr/bin/journalctl -u clamav-custom-update.service -n 50 | /usr/bin/mail -S hold -S keepsave=no -s "%I" glitch'
+#ExecStart=/bin/sh -c 'SUBJECT=$(echo "%I" | cut -d"|" -f1); BODY=$(echo "%I" | cut -d"|" -f2); echo "$BODY" | /usr/bin/mail -S hold -S keepsave=no -s "$SUBJECT" glitch'
+

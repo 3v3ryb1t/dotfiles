@@ -6,6 +6,7 @@ StartLimitIntervalSec=600
 StartLimitBurst=3
 OnFailure=my-mail@ALERT:\x20ClamAV\x20Custom\x20Update\x20Failed.service
 
+
 [Service]
 Type=simple
 User=root
