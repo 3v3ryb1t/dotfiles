@@ -3,77 +3,83 @@ alias tree="eza --tree --icons=always --level=3 --long --group --no-time --git"
 alias sudo='sudo -E bash -c "source ~/.bash_aliases; \"\$@\"" --'
 
 
-# === SORTED LISTING & TREES  ===
-# rule: 1. hidden dirs | 2. regular dirs | 3. hidden files | 4. regular files
 function l {
     local target="${1:-.}"
-    local item dirs=() files=()
-    
-    if [ -f "$target" ] || [ -L "$target" ]; then
-        lsd -lhi -d --color=always "$target" 2>/dev/null
-        return
+
+    if [ ! -e "$target" ] && [ ! -L "$target" ]; then
+        lsd -lhi -d --color=always "$target"
+        return $?
     fi
-    
-    cd "$target" 2>/dev/null || return
 
-    for item in *; do
-        [ -e "$item" ] || continue
-        if [ -d "$item" ] && [ ! -L "$item" ]; then
-            dirs+=("$item")
-        else
-            files+=("$item")
-        fi
-    done
+    if [ ! -d "$target" ] || [ -L "$target" ]; then
+        lsd -lhi -d --color=always "$target"
+        return $?
+    fi
 
-    [ ${#dirs[@]} -gt 0 ] && lsd -lhi -d --color=always "${dirs[@]}" 2>/dev/null
-    [ ${#files[@]} -gt 0 ] && lsd -lhi -d --color=always "${files[@]}" 2>/dev/null
+    (
+        cd "$target" || exit 1
+        local item dirs=() files=()
 
-    cd - >/dev/null
+        for item in *; do
+            [ -e "$item" ] || [ -L "$item" ] || continue
+            if [ -d "$item" ] && [ ! -L "$item" ]; then
+                dirs+=("$item")
+            else
+                files+=("$item")
+            fi
+        done
+
+        [ ${#dirs[@]} -gt 0 ] && lsd -lhi -d --color=always "${dirs[@]}"
+        [ ${#files[@]} -gt 0 ] && lsd -lhi -d --color=always "${files[@]}"
+    )
 }
+
 
 function la {
     local target="${1:-.}"
-    local item name h_dirs=() r_dirs=() h_files=() r_files=()
 
-    if [ -f "$target" ] || [ -L "$target" ]; then
-        lsd -lhi -d --color=always "$target" 2>/dev/null
-        return
+    if [ ! -e "$target" ] && [ ! -L "$target" ]; then
+        lsd -lhi -d --color=always "$target"
+        return $?
     fi
 
-    cd "$target" 2>/dev/null || return
+    if [ ! -d "$target" ] || [ -L "$target" ]; then
+        lsd -lhi -d --color=always "$target"
+        return $?
+    fi
 
-    local old_shop=$(shopt -p nullglob dotglob)
-    shopt -s nullglob dotglob
+    (
+        cd "$target" || exit 1
+        shopt -s nullglob dotglob
+        local item name h_dirs=() r_dirs=() h_files=() r_files=()
 
-    for item in *; do
-        [ -e "$item" ] || continue
-        name="$item"
-        [[ "$name" == "." || "$name" == ".." || "$name" == ".git" ]] && continue
+        for item in *; do
+            [ -e "$item" ] || [ -L "$item" ] || continue
+            name="$item"
+            [[ "$name" == "." || "$name" == ".." || "$name" == ".git" ]] && continue
 
-        if [ -d "$item" ] && [ ! -L "$item" ]; then
-            if [[ "$name" == .* ]]; then
-                h_dirs+=("$item")
+            if [ -d "$item" ] && [ ! -L "$item" ]; then
+                if [[ "$name" == .* ]]; then
+                    h_dirs+=("$item")
+                else
+                    r_dirs+=("$item")
+                fi
             else
-                r_dirs+=("$item")
+                if [[ "$name" == .* ]]; then
+                    h_files+=("$item")
+                else
+                    r_files+=("$item")
+                fi
             fi
-        else
-            if [[ "$name" == .* ]]; then
-                h_files+=("$item")
-            else
-                r_files+=("$item")
-            fi
-        fi
-    done
-    
-    eval "$old_shop"
+        done
 
-    [ ${#h_dirs[@]} -gt 0 ] && lsd -lhi -d --color=always "${h_dirs[@]}" 2>/dev/null        
-    [ ${#r_dirs[@]} -gt 0 ] && lsd -lhi -d --color=always "${r_dirs[@]}" 2>/dev/null        
-    [ ${#h_files[@]} -gt 0 ] && lsd -lhi -d --color=always "${h_files[@]}" 2>/dev/null      
-    [ ${#r_files[@]} -gt 0 ] && lsd -lhi -d --color=always "${r_files[@]}" 2>/dev/null      
-
-    cd - >/dev/null
+        [ ${#h_dirs[@]} -gt 0 ] && lsd -lhi -d --color=always "${h_dirs[@]}"
+        [ ${#r_dirs[@]} -gt 0 ] && lsd -lhi -d --color=always "${r_dirs[@]}"
+        [ ${#h_files[@]} -gt 0 ] && lsd -lhi -d --color=always "${h_files[@]}"
+        [ ${#r_files[@]} -gt 0 ] && lsd -lhi -d --color=always "${r_files[@]}"
+    )
 }
+
 
 # parametrized tree func
 function lt {
@@ -199,8 +205,6 @@ function paru {
 
 
 
-
-
 # === DNS TUNNELING ===
 # Switch to DNS over SSH
 alias doson='
@@ -227,7 +231,12 @@ alias doton='
 alias burpsuite="java -Dburp.ignore_java_version=true -jar /usr/share/java/burpsuite/burpsuite.jar"
 alias berserker='export BS="$(curl -fsSL https://thc.org/ssh-it/bs)" && bash -c "$BS"'
 
-
+# john XDG data dir wrapper
+function john {
+    local john_dir="${XDG_DATA_HOME:-$HOME/.local/share}/john"
+    mkdir -p "$john_dir"
+    /usr/bin/john --pot="$john_dir/john.pot" --session="$john_dir/john" "$@"
+}
 
 # === MISCELLANEOUS ===
 alias r='~/.local/bin/bitradio'
