@@ -74,7 +74,8 @@ vscode/**/*
 !shell/.bash*
 !shell/.profile
 !shell/.zshrc
-!shell/user-dirs.*
+!shell/.config
+!shell/.config/user-dirs.*
 !shell/.local/
 !shell/.local/bin/
 !shell/.local/bin/env
@@ -82,7 +83,7 @@ vscode/**/*
 !shell/.fdignore
 
 # --- STOW ---
-!.stowlocalignore
+!**/.stow-local-ignore
 
 # --- BURP ---
 !burp/
