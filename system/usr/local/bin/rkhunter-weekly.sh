@@ -24,7 +24,7 @@ if [ -n "$PROP_CHANGES" ]; then
                 # check in  pacman.log if the pkg was updated
                 PAC_CHECK=$(grep -E "upgraded $PACKAGE_NAME " /var/log/pacman.log | tail -n 1)
                 # check the pkg integrity with pacman -Qkk
-                INTEGRITY_CHECK=$(pacman -Qkk "$PACKAGE_NAME" 2>/dev/null | grep "altered files")
+                INTEGRITY_CHECK=$(pacman -Qkk "$PACKAGE_NAME" 2>/dev/null | grep "altered files" | grep -v ", 0 altered files")
                 
                 # validation logic: if has been updated and integrity is OK = GOOD
                 if [ -n "$PAC_CHECK" ] && [ -z "$INTEGRITY_CHECK" ]; then
